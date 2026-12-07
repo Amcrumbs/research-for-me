@@ -41,6 +41,7 @@ Agent:  This touches payments and external APIs, so I'll check proven approaches
 - [FAQ](#faq)
 - [Roadmap](#roadmap)
 - [Repository layout](#repository-layout)
+- [Community](#community)
 - [License](#license)
 
 ## Why
@@ -107,7 +108,14 @@ Depths: **quick** (you alone, ~10 searches) · **standard** (default, 2 gatherer
 
 ## Install
 
-The skill is a folder: [`skills/research-for-me/`](skills/research-for-me/). Copy it to where your agent looks for skills.
+One line, from your project root (installs for Claude Code, Codex and other agents that read `SKILL.md`):
+
+```bash
+npx skills add Amcrumbs/research-for-me        # this project
+npx skills add Amcrumbs/research-for-me -g     # all your projects
+```
+
+**Manual install** — the skill is a folder: [`skills/research-for-me/`](skills/research-for-me/). Copy it to where your agent looks for skills.
 
 ```bash
 git clone https://github.com/Amcrumbs/research-for-me.git
@@ -129,7 +137,7 @@ cp -R research-for-me/skills/research-for-me ~/.agents/skills/        # all proj
 cp -R research-for-me/skills/research-for-me your-repo/.agents/skills/ # one project
 ```
 
-**Requirements:** Python 3.8+ (standard library only), web search in your agent, and optionally the [GitHub CLI](https://cli.github.com/) (`gh`) for the real-code and failure lenses.
+**Requirements:** Python 3.8+ (standard library only), web search in your agent, and optionally the [GitHub CLI](https://cli.github.com/) (`gh`) for the real-code and failure lenses. The one-line install also needs Node.js (for `npx`); the manual copy does not.
 
 **Knowledge base location:** `$RESEARCH_KB`, or `~/research-kb` if it is unset. It is created on first use.
 
@@ -331,6 +339,10 @@ docs/research/               the studies behind the design
 ```
 
 Run the helper's self-check with `python3 skills/research-for-me/scripts/test_kb.py`.
+
+## Community
+
+Discussion and feedback: [LINUX DO](https://linux.do) — thanks to the community for feedback and suggestions. Issues and pull requests are welcome here on GitHub.
 
 ## License
 

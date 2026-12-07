@@ -40,6 +40,7 @@
 - [FAQ](#faq)
 - [ロードマップ](#ロードマップ)
 - [リポジトリ構成](#リポジトリ構成)
+- [コミュニティ](#コミュニティ)
 - [ライセンス](#ライセンス)
 
 ## なぜ必要か
@@ -108,7 +109,14 @@ flowchart LR
 
 ## インストール
 
-スキルはフォルダ 1 つです: [`skills/research-for-me/`](skills/research-for-me/)。エージェントがスキルを読み込む場所にコピーしてください。
+プロジェクトのルートで 1 行実行するだけです（Claude Code、Codex、その他 `SKILL.md` を読むエージェントで使えます）:
+
+```bash
+npx skills add Amcrumbs/research-for-me        # このプロジェクト用
+npx skills add Amcrumbs/research-for-me -g     # すべてのプロジェクト用
+```
+
+**手動インストール** — スキルはフォルダ 1 つです: [`skills/research-for-me/`](skills/research-for-me/)。エージェントがスキルを読み込む場所にコピーしてください。
 
 ```bash
 git clone https://github.com/Amcrumbs/research-for-me.git
@@ -130,7 +138,7 @@ cp -R research-for-me/skills/research-for-me ~/.agents/skills/        # すべ�
 cp -R research-for-me/skills/research-for-me your-repo/.agents/skills/ # 1 つのプロジェクト
 ```
 
-**必要なもの:** Python 3.8 以上（標準ライブラリのみ）、エージェントのウェブ検索、任意で [GitHub CLI](https://cli.github.com/)（`gh`。実コードと失敗例の観点で使います）。
+**必要なもの:** Python 3.8 以上（標準ライブラリのみ）、エージェントのウェブ検索、任意で [GitHub CLI](https://cli.github.com/)（`gh`。実コードと失敗例の観点で使います）。1 行インストールには Node.js（`npx` 用）も必要です。手動コピーでは不要です。
 
 **ナレッジベースの場所:** `$RESEARCH_KB`。未設定なら `~/research-kb`。初回使用時に作成されます。
 
@@ -332,6 +340,10 @@ docs/research/               設計の背景にある調査
 ```
 
 ヘルパーの自己チェック: `python3 skills/research-for-me/scripts/test_kb.py`。
+
+## コミュニティ
+
+議論とフィードバック: [LINUX DO](https://linux.do)。コミュニティからのフィードバックと提案に感謝します。GitHub での Issue や PR も歓迎します。
 
 ## ライセンス
 

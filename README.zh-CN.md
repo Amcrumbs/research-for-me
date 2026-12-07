@@ -40,6 +40,7 @@ Agent： 这涉及支付和外部 API，我先查一下业内被证实过的做�
 - [常见问题](#常见问题)
 - [路线图](#路线图)
 - [仓库结构](#仓库结构)
+- [社区](#社区)
 - [许可证](#许可证)
 
 ## 为什么需要它
@@ -108,7 +109,14 @@ flowchart LR
 
 ## 安装
 
-这个 skill 就是一个文件夹：[`skills/research-for-me/`](skills/research-for-me/)。把它复制到你的 Agent 读取 skill 的位置就可以了。
+在项目根目录一行命令装好（Claude Code、Codex 以及其他读取 `SKILL.md` 的 Agent 都能用）：
+
+```bash
+npx skills add Amcrumbs/research-for-me        # 只给当前项目
+npx skills add Amcrumbs/research-for-me -g     # 所有项目都能用
+```
+
+**手动安装** —— 这个 skill 就是一个文件夹：[`skills/research-for-me/`](skills/research-for-me/)。把它复制到你的 Agent 读取 skill 的位置就可以了。
 
 ```bash
 git clone https://github.com/Amcrumbs/research-for-me.git
@@ -130,7 +138,7 @@ cp -R research-for-me/skills/research-for-me ~/.agents/skills/        # 所有�
 cp -R research-for-me/skills/research-for-me your-repo/.agents/skills/ # 一个项目
 ```
 
-**需要：** Python 3.8+（只用标准库）；Agent 能联网搜索；可选 [GitHub CLI](https://cli.github.com/)（`gh`），用来查真实代码和失败案例。
+**需要：** Python 3.8+（只用标准库）；Agent 能联网搜索；可选 [GitHub CLI](https://cli.github.com/)（`gh`），用来查真实代码和失败案例。一行安装另外需要 Node.js（跑 `npx`），手动复制则不需要。
 
 **知识库位置：** 环境变量 `$RESEARCH_KB`；没设置的话就是 `~/research-kb`。第一次使用时会自动创建。
 
@@ -332,6 +340,10 @@ docs/research/               设计背后的调研
 ```
 
 运行辅助脚本的自检：`python3 skills/research-for-me/scripts/test_kb.py`。
+
+## 社区
+
+讨论与反馈：[LINUX DO](https://linux.do)，感谢佬友们的反馈与建议。也欢迎在 GitHub 提 Issue 和 PR。
 
 ## 许可证
 
