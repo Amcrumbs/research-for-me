@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="research-for-me — Do your homework before you code">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#334155" stroke-width="1" opacity=".45"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#grid)"/>
+
+  <!-- icon: open book with a magnifier -->
+  <g transform="translate(120 104)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 24c32-14 64-14 88 4v112c-24-18-56-18-88-4z" stroke="#e2e8f0" stroke-width="7"/>
+    <path d="M184 24c-32-14-64-14-88 4v112c24-18 56-18 88-4z" stroke="#e2e8f0" stroke-width="7"/>
+    <path d="M28 52h44M28 74h44M28 96h30" stroke="#64748b" stroke-width="6"/>
+    <circle cx="150" cy="96" r="34" stroke="url(#accent)" stroke-width="9" fill="#0f172a"/>
+    <path d="M174 120l30 30" stroke="url(#accent)" stroke-width="11"/>
+    <path d="M136 96l10 10 18-20" stroke="#38bdf8" stroke-width="7"/>
+  </g>
+
+  <text x="380" y="170" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#f8fafc" letter-spacing="-1.5">research-for-me</text>
+  <text x="382" y="226" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" fill="url(#accent)" font-weight="600">Do your homework before you code.</text>
+  <text x="382" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#94a3b8">proven approaches · checked quotes · a knowledge base that stays fresh</text>
+</svg>
