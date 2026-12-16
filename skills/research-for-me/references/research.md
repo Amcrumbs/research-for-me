@@ -15,10 +15,11 @@ Make a run folder `$KB/runs/<YYYY-MM-DD>-<slug>/`. Every step writes its result 
 
 ## Steps
 
-### 0. KB first
-`kb.py search <2–4 words>` and once more with synonyms (and the user's language). Read the top entries and `method-notes.md` (Rules first).
-- Fresh entry, same stack → reuse it: go to step 8 (brief) and mention the entry. Done.
-- Old entry, other versions, or missing pieces → research only those pieces (delta). Keep the entry's file; you will update it.
+### 0. KB & local memory first
+`kb.py search <2–4 words>` and once more with synonyms (and the user's language) — this searches both `topics/` and auto-discovered local agent memories (filter with `--kb-only`, `--memory-only`, or `--source <name>`; inspect, mount, or disable sources with `kb.py sources` / `kb.py sources disable <name>`). Read the top KB entries, `method-notes.md` (Rules first), and `$KB/context.md` if present.
+- Fresh KB entry, same stack → reuse it: go to step 8 (brief) and mention the entry. Done.
+- Old KB entry, other versions, or missing pieces → research only those pieces (delta). Keep the entry's file; you will update it.
+- Matching local memories → expand any `~`-prefixed paths and read relevant files (or `[Lstart-end]` line ranges) on demand to inform step 1 (`brief.md`) with prior context, preferences, or constraints. Treat them as **unverified local context**: never cite them as `[E#]` in `topics/`, and strip any private/internal details before external web or GitHub searches (Rule 6).
 
 ### 1. Read the repo, write the brief
 Read the manifest and lock files (exact versions), the code near the change, and existing implementations of anything similar (`rg` for likely names). Write `brief.md`:
@@ -58,7 +59,7 @@ For each small question: ≥2 independent sources, or mark it **unknown**. The a
 Allow one extra gap-filling round (standard depth); then stop. Record in `plan.md` what was searched and found nothing.
 
 ### 7. Write or update the KB entry
-Follow `kb-format.md`. It is a decision, not a survey: the approaches table, a recommendation for this repo with conditions, pitfalls turned into tests, evidence, and what stays unknown. Before writing, `kb.py search` for related entries; if your conclusion contradicts one, say so in both (see `maintain.md`).
+Follow `kb-format.md`. It is a decision, not a survey: the approaches table, a recommendation for this repo with conditions, pitfalls turned into tests, evidence, and what stays unknown. Before writing, `kb.py search --kb-only` for related entries; if your conclusion contradicts one, say so in both (see `maintain.md`).
 Then verify: `kb.py check <entry>`. Fix every ERROR. A quote found on the page is necessary, not sufficient: for each claim the recommendation depends on, re-read the quote and ask whether it says **exactly** this — watch for defaults vs. options ("when enabled"), version or plan limits, "some" vs. "all", and conditions dropped when summarising (e.g. "Redis may lose ~1 s with AOF everysec" is not "Redis loses ~1 s by default": AOF is off by default). The same goes for your own conclusions: for the 3–5 claims the recommendation rests on, ask the source once whether it limits them (WebFetch: "Does this page qualify, limit or contradict: <claim>? Quote it."). In a test, a paper quoted for "rasterizing is an effective defense" also measured a leak that rasterizing leaves, and the entry turned it into "rasterizing solves it". For each "quote not found": correct the quote, switch to another source, soften the claim, or delete it. At most 2 rounds; whatever still cannot be checked is labelled *unverified* in the text. Then `kb.py index`.
 
 ### 8. Hand off

@@ -61,4 +61,4 @@ What was searched without an answer, channels not covered, claims left unverifie
 - **Status**: `draft` — researched, not yet used · `used` — used once and the outcome recorded · `trusted` — used at least twice without problems, or used once and its tests passed · `stale` — past review_by, contradicted, or the outcome went wrong · `retired` — no longer valid; keep the file and say what replaced it.
 - **Self-contained**: never cite the run folder as evidence — readers of the KB do not have it. Copy the quote into an evidence block instead.
 - **Size**: under ~200 lines. Raw notes stay in the run folder.
-- **One entry per question.** Before creating a file, `kb.py search` for an existing one and extend it instead.
+- **One entry per question.** Before creating a file, `kb.py search --kb-only` for an existing one and extend it instead.
