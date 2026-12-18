@@ -96,7 +96,7 @@ flowchart LR
 
 | 步骤 | 做什么 |
 |---|---|
-| **0 · 先查知识库** | 用 `kb.py search` 搜索，也搜同义词。有同一技术栈的新鲜条目就直接用；条目不全或太旧，就只查缺少或变化的部分。 |
+| **0 · 先查知识库和本地记忆** | 用 `kb.py search`（含同义词）同时查知识库和本地 Agent 记忆（若有 `context.md` 也一并读取）。命中同技术栈的新鲜条目就直接复用；本地记忆仅作简报的未核实背景参考。 |
 | **1 · 简报** | 读依赖清单和锁文件，拿到准确的版本；读要改的地方附近的代码；找项目里能复用的东西。 |
 | **2 · 列选项** | 一定比较四类：**复用已有的 · 平台自带 · 成熟的库 · 自己写**。然后填一张问题矩阵：方案的每个部分 × 正确性、限制、恶意输入、偷偷联网、性能、许可证、运维、测试。 |
 | **3–4 · 收集** | 两个搜索子助手（L1+L4、L2+L3）用更便宜的模型同时工作，每个都按知识库格式写证据，并自己检查一遍。 |
@@ -150,7 +150,7 @@ cp -R research-for-me/skills/research-for-me your-repo/.agents/skills/ # 一个�
 |---|---|
 | "帮我调研一下：这个 API 应该怎么加限流？" | **调研**：完整流程，产出知识库条目和设计 |
 | "别的项目是怎么实现断点续传的？" | **调研** |
-| "关于 Webhook 重试，我们知道些什么？" | **查询**：只查知识库，附上状态和日期 |
+| "关于 Webhook 重试，我们知道些什么？" | **查询**：查知识库（附状态和日期）与本地 Agent 记忆 |
 | "Webhook 收件箱已经上线一周，没出问题，记录一下。" | **记录结果**：`draft/used → trusted` |
 | "出问题了：一笔退款 Stripe 发了两个事件。" | **记录结果**：修正条目，并加一行历史记录 |
 | "更新一下知识库。" | **更新**：只对过期的条目做增量调研 |
@@ -163,8 +163,9 @@ cp -R research-for-me/skills/research-for-me your-repo/.agents/skills/ # 一个�
 
 | 命令 | 作用 |
 |---|---|
-| `kb.py init` | 建立知识库文件夹（`topics/`、`runs/`、`INDEX.md`、`method-notes.md`） |
-| `kb.py search <词>` | 在标题、问题、标签和正文里搜索并排序；需要复查的条目会标出来 |
+| `kb.py init` | 建立知识库文件夹（`topics/`、`runs/`、`INDEX.md`、`method-notes.md`），并报告自动发现的本地 Agent 记忆 |
+| `kb.py search <词>` | 在知识库和本地 Agent 记忆里搜索并排序（支持 `--kb-only`、`--memory-only`、`--source <名称>`、`--limit N`）；需要复查的条目会标出来 |
+| `kb.py sources [list\|add\|remove\|disable\|enable]` | 查看自动发现的 Agent 记忆源、开关内置源，或挂载额外的本地目录/文件 |
 | `kb.py check <文件>` | 检查格式，然后**打开每个来源，找那段引用**（`--offline`、`--evidence-only`） |
 | `kb.py find <网址> <词>` | 打印网页上包含这些词的原句，可以直接贴成引用 |
 | `kb.py index` | 重新生成 `INDEX.md`，过期的条目标 ⚠ |
@@ -233,6 +234,23 @@ Quote: "In some cases, two separate Event objects are generated and sent."
 ````
 
 **生命周期：** `draft`（调研完）→ `used`（已经在用）→ `trusted`（经过真实使用的考验）→ `stale`（过期或被推翻）→ `retired`（不再使用）。变化快的主题 3 个月过期，中等的 6 个月，慢的 12 个月。*只是时间久不等于过时；"没法核对"也不等于"是错的"。* 更新时只针对 `verified_at` 之后的变化，查 L3 和 L4。
+
+### 跨 Agent 记忆与本地文档
+
+开箱即用：`kb.py init` 和 `kb.py search` 会自动启用 **Claude Code**（`~/.claude` / `$CLAUDE_CONFIG_DIR`）、**Codex**（`~/.codex` / `$CODEX_HOME`）和 **Windsurf**（`~/.codeium/windsurf/memories`）的原生 Markdown 记忆，随时可用 `kb.py sources disable <名称>` 关闭任意内置源。全程只读（仅用 Python 标准库，严格限制在各挂载目录边界内），不复制也不修改各 Agent 的记忆文件，输出路径中的 `$HOME` 均以 `~` 缩写显示。
+
+你也可以手动挂载额外的本地目录或单个 `.md` 文件（例如项目 `docs/`、Obsidian 笔记库、`CLAUDE.md`/`AGENTS.md` 或 `~/.cursor/plans`），或开关内置记忆源：
+
+```bash
+kb.py sources                                 # 查看已发现的内置源与自定义源
+kb.py sources list [名称] [--limit N]         # 浏览标题、日期和 ~ 缩写路径
+kb.py sources add vault ~/notes/architecture  # 挂载目录或单个 .md 文件
+kb.py sources disable windsurf                # 停用内置源（也支持 enable / remove）
+```
+
+自定义挂载和开关保存在 `$RESEARCH_KB/sources.json`（仅在自定义时创建；`$HOME` 会缩写为 `~`，属于本机配置，在团队共享知识库里可直接加入 `.gitignore`）。如果 `sources.json` 损坏，记忆源会安全降级为全部关闭且拒绝覆盖写入（直到你修复它），同时不影响知识库本身检索。首次初始化时，你也可以按需让 Agent 把常用技术栈、许可证要求或领域偏好存为纯 Markdown 的 `$RESEARCH_KB/context.md`（完全可选，随时可跳过）。
+
+**信任与隐私边界：** 本地记忆会与经过核对的知识库条目分开显示，标注为*未核实的本地上下文*——它们只用来补充调研简报，不会作为 `[E#]` 引用写进 `topics/`，其中的内部或隐私信息也绝不会被带入外部网页或 GitHub 搜索。
 
 ## 测评
 
@@ -333,6 +351,7 @@ skills/research-for-me/      skill 本身：复制这个文件夹
   references/kb-format.md    条目模板和规则
   references/maintain.md     记录结果、更新、处理矛盾、方法经验
   scripts/kb.py              辅助脚本（只用标准库）· scripts/test_kb.py 自检
+  scripts/_memory.py         跨 Agent 记忆发现、解析与检索
 examples/                    真实输出：知识库条目、调研过程、交付的设计
 docs/design.md               设计说明（中文）
 docs/evals/log.md            每一轮测试、分数和改动

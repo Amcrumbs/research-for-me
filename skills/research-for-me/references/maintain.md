@@ -3,7 +3,7 @@
 Three loops keep the knowledge useful: real outcomes test it, refreshes keep it current, and method notes improve how research is done.
 
 ## 1. Record an outcome (after the feature is built or tested)
-1. Find the entry (`kb.py search`). Append one line to `## Used in`:
+1. Find the entry (`kb.py search --kb-only`). Append one line to `## Used in`:
    `- <date> · <project> · chose <approach> · result: worked | failed because … | tests: …`
 2. Update the status:
    - `draft → used` after the first recorded use;

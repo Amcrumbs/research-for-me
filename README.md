@@ -95,7 +95,7 @@ flowchart LR
 
 | Step | What happens |
 |---|---|
-| **0 · KB first** | `kb.py search`, with synonyms. If a fresh entry for the same stack exists, it is reused. A partial or old entry gets a *delta* run. |
+| **0 · KB & memory first** | `kb.py search`, with synonyms, across the KB and local agent memories (plus `context.md` if present). A fresh KB entry for the same stack is reused; local memories provide unverified context for the brief. |
 | **1 · Brief** | Read manifests and lock files for exact versions, the code near the change, and anything reusable in the repo. |
 | **2 · Options** | Always compare **reuse · platform built-in · maintained library · build it yourself**. Then fill a concern matrix: each part of the solution × correctness, limits, hostile input, hidden network calls, performance, licence, operations, testing. |
 | **3–4 · Gather** | Two gatherer subagents (L1+L4, L2+L3) run in parallel on a cheaper model. Each writes evidence in KB format and self-checks it. |
@@ -149,7 +149,7 @@ You rarely need to call it. The skill triggers on its own when the agent is abou
 |---|---|
 | "Research for me: how should we add rate limiting to this API?" | **Research**: full run, KB entry + design |
 | "How do other projects implement resumable uploads?" | **Research** |
-| "What do we know about webhook retries?" | **Look up**: KB only, with status and dates |
+| "What do we know about webhook retries?" | **Look up**: search KB (with status and dates) and local agent memories |
 | "The webhook inbox has been in production for a week, no incidents. Record it." | **Record outcome**: `draft/used → trusted` |
 | "It broke: Stripe sent two events for one refund." | **Record outcome**: the entry is corrected and gets a History line |
 | "Refresh the knowledge base." | **Refresh**: delta research on expired entries |
@@ -162,8 +162,9 @@ A small standard-library script that the agent (or you) runs:
 
 | Command | What it does |
 |---|---|
-| `kb.py init` | Create the KB folder (`topics/`, `runs/`, `INDEX.md`, `method-notes.md`) |
-| `kb.py search <words>` | Ranked search over titles, questions, tags and bodies; flags entries that need review |
+| `kb.py init` | Create the KB folder (`topics/`, `runs/`, `INDEX.md`, `method-notes.md`) and report discovered local agent memories |
+| `kb.py search <words>` | Ranked search across the KB and local agent memories (`--kb-only`, `--memory-only`, `--source <name>`, `--limit N`); flags entries that need review |
+| `kb.py sources [list\|add\|remove\|disable\|enable]` | Inspect auto-discovered agent memories, toggle built-ins, or mount extra local folders/files |
 | `kb.py check <file>` | Validate structure, then **open every source and look for the quote** (`--offline`, `--evidence-only`) |
 | `kb.py find <url> <words>` | Print the page's exact sentences that contain the words, ready to paste as a quote |
 | `kb.py index` | Rebuild `INDEX.md`, with ⚠ on expired entries |
@@ -232,6 +233,23 @@ Quote: "In some cases, two separate Event objects are generated and sent."
 ````
 
 **Lifecycle:** `draft` (researched) → `used` (built on) → `trusted` (survived real use) → `stale` (expired or contradicted) → `retired`. Fast-moving topics expire after 3 months, medium after 6, slow after 12. *Age alone is not staleness, and "could not verify" is not "false".* A refresh researches only L3 and L4 since `verified_at`.
+
+### Cross-agent memory & local docs
+
+Out of the box, `kb.py init` and `kb.py search` auto-enable native Markdown memories from **Claude Code** (`~/.claude` / `$CLAUDE_CONFIG_DIR`), **Codex** (`~/.codex` / `$CODEX_HOME`), and **Windsurf** (`~/.codeium/windsurf/memories`) — turn any off anytime with `kb.py sources disable <name>`. Access is strictly read-only (stdlib only, stays within each mounted root), never copies or modifies agent memory files, and displays `$HOME` paths shortened with `~`.
+
+You can also mount extra local directories or single `.md` files (such as project `docs/`, an Obsidian vault, `CLAUDE.md`/`AGENTS.md`, or `~/.cursor/plans`), or toggle built-ins:
+
+```bash
+kb.py sources                                 # show discovered & custom sources
+kb.py sources list [name] [--limit N]         # browse titles, dates and ~-shortened paths
+kb.py sources add vault ~/notes/architecture  # mount a folder or single .md file
+kb.py sources disable windsurf                # disable a built-in (or: enable / remove)
+```
+
+Custom mounts and toggles live in `$RESEARCH_KB/sources.json` (created only when you customize; `$HOME` is saved as `~`, safe to `.gitignore` in a shared KB repo). If `sources.json` is ever corrupted, memory sources fail closed (built-ins stay off and writes refuse to overwrite until you fix it) while KB search keeps working. On first setup, you can also optionally save standing preferences or constraints (stack, licence rules, domains) in `$RESEARCH_KB/context.md`.
+
+**Trust & privacy boundary:** local memories appear separately from verified KB entries as *unverified local context*. They inform the research brief, are never cited as `[E#]` in `topics/`, and private details from them are never sent to external web or GitHub searches.
 
 ## Evaluation
 
@@ -332,6 +350,7 @@ skills/research-for-me/      the skill: copy this folder
   references/kb-format.md    entry template and rules
   references/maintain.md     outcomes, refresh, contradictions, method notes
   scripts/kb.py              helper CLI (stdlib only) · scripts/test_kb.py self-check
+  scripts/_memory.py         cross-agent memory discovery, parsing and search
 examples/                    real output: KB entries, research runs, a hand-off design
 docs/design.md               design notes (Chinese)
 docs/evals/log.md            every test round, scores and changes
