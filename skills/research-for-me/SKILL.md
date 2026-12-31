@@ -30,7 +30,7 @@ If `$RESEARCH_KB/method-notes.md` or `$RESEARCH_KB/INDEX.md` does not exist yet,
 - Skip when the repo already has strong, recent examples of the pattern, the user already chose the approach, or the change is trivial.
 - Always run `kb.py search` first, even when skipping: it costs seconds.
 
-Example: "This is PDF redaction (privacy), so I'll check proven approaches first — standard depth, about 10 minutes."
+Example, said after `kb.py search` and a look at the manifest: "This is PDF redaction (privacy), so I'll check proven approaches first for Python 3.12 + pymupdf 1.x, leaving out cloud services (you need offline) — standard depth, about 20 minutes; stop me if the stack or scope is wrong." Then continue without waiting for a reply.
 
 ## Rules that always apply
 1. **KB first.** An entry that is not past `review_by` and matches the stack (same major versions) is reused, not researched again. A partial or old entry gets only the missing or changed parts. Treat local agent memories as **read-only inputs** (never edit native agent memory files while looking up or recording KB outcomes): they inform context and constraints, but never replace a fresh KB entry or primary-source verification.

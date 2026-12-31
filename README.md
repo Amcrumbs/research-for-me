@@ -95,13 +95,13 @@ flowchart LR
 
 | Step | What happens |
 |---|---|
-| **0 · KB & memory first** | `kb.py search`, with synonyms, across the KB and local agent memories (plus `context.md` if present). A fresh KB entry for the same stack is reused; local memories provide unverified context for the brief. |
+| **0 · KB & memory first** | `kb.py search`, with synonyms, across the KB and local agent memories (plus `context.md` if present). A fresh KB entry for the same stack is reused; if a major version moved since it was checked, only the changes are researched (quick depth). Local memories provide unverified context for the brief. |
 | **1 · Brief** | Read manifests and lock files for exact versions, the code near the change, and anything reusable in the repo. |
-| **2 · Options** | Always compare **reuse · platform built-in · maintained library · build it yourself**. Then fill a concern matrix: each part of the solution × correctness, limits, hostile input, hidden network calls, performance, licence, operations, testing. |
+| **2 · Options** | Always compare **reuse · platform built-in · maintained library · build it yourself**. Then fill a concern matrix: each part of the solution × correctness, limits, hostile input, hidden network calls, performance, licence, operations, testing. If reuse or a built-in clearly fits, it stops early and checks just that option at quick depth. |
 | **3–4 · Gather** | Two gatherer subagents (L1+L4, L2+L3) run in parallel on a cheaper model. Each writes evidence in KB format and self-checks it. |
 | **5–6 · Weigh** | Primary sources rank first; copies and forks count once. The riskiest part must have the most evidence. A reviewer pass asks what a senior engineer would ask. |
 | **7 · Write** | Write the KB entry, run `kb.py check`, then do an entailment check on the 3–5 claims the recommendation rests on. |
-| **8 · Hand off** | Write the design sketch and run the design check. |
+| **8 · Hand off** | Open with a 4-line trust card (what `kb.py check` verified, what could not be checked, what is unknown, what would change the answer), then write the design sketch and run the design check. |
 | **9 · Learn** | Add up to 3 method notes. Repeated notes become rules. |
 
 Depths: **quick** (you alone, ~10 searches) · **standard** (default, 2 gatherers) · **deep** (one gatherer per lens + an independent second pass by another model or a web deep-research tool).
