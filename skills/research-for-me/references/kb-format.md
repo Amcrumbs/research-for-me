@@ -13,7 +13,7 @@ created: 2026-12-05
 verified_at: 2026-12-05  # last day the claims were checked against their sources
 review_by: 2027-03-05    # when to check again (see volatility)
 volatility: fast         # fast = 3 months, medium = 6, slow = 12
-stack: [python, pymupdf]
+stack: [python3.12, pymupdf1]  # main parts, with major version where it matters
 tags: [pdf, redaction, privacy]
 confidence: medium       # low | medium | high — how sure the recommendation is
 ---

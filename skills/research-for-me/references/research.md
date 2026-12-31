@@ -17,8 +17,9 @@ Make a run folder `$KB/runs/<YYYY-MM-DD>-<slug>/`. Every step writes its result 
 
 ### 0. KB & local memory first
 `kb.py search <2–4 words>` and once more with synonyms (and the user's language) — this searches both `topics/` and auto-discovered local agent memories (filter with `--kb-only`, `--memory-only`, or `--source <name>`; inspect, mount, or disable sources with `kb.py sources` / `kb.py sources disable <name>`). Read the top KB entries, `method-notes.md` (Rules first), and `$KB/context.md` if present.
+- **Same stack** means the same major versions: compare the entry's `stack:` (e.g. `python3.12`, `redis7`) with the repo's manifest and lock files. A part listed without a version cannot be compared — note it, do not block on it.
 - Fresh KB entry, same stack → reuse it: go to step 8 (brief) and mention the entry. Done.
-- Old KB entry, other versions, or missing pieces → research only those pieces (delta). Keep the entry's file; you will update it.
+- Old KB entry, other versions, or missing pieces → research only those pieces (delta). Keep the entry's file; you will update it. A major-version change alone is a quick-depth delta (L4 changes + L3 failures since `verified_at`, as in `maintain.md` §2 Refresh); tell the user in one line, e.g. "entry checked on stripe 10, repo uses 11 — checking only what changed".
 - Matching local memories → expand any `~`-prefixed paths and read relevant files (or `[Lstart-end]` line ranges) on demand to inform step 1 (`brief.md`) with prior context, preferences, or constraints. Treat them as **unverified local context**: never cite them as `[E#]` in `topics/`, and strip any private/internal details before external web or GitHub searches (Rule 6).
 
 ### 1. Read the repo, write the brief
@@ -31,6 +32,7 @@ Ask the user at most 3 questions, only if the answer changes the approach and th
 
 ### 2. List the options to compare
 Always include all four kinds: **reuse what is in the repo · a platform or framework built-in · a maintained library or service · build it yourself**. Add the approaches you already know as *hypotheses to check*, not as facts.
+**Stop early** when reusing what is in the repo or a platform/framework built-in clearly meets the brief and nothing in its official docs blocks it: say so in one line and switch to **quick** depth unless the user asked for a deeper run — plan and gather (steps 3–4) for that option only, with L1 + L4 plus one L3 failure search, and list the other kinds in `## Approaches` as *not compared* with the reason.
 Then write a **concern matrix** in `plan.md`: the parts of the likely solution (e.g. detect → remove → write output → verify) × these concerns: correctness · **limits (what each tool or library cannot do)** · security, including hostile or broken input · hidden network access, telemetry or model downloads · performance with numbers · licence · operations · testing. Each cell ends as *covered [E#]* or *unknown*. The approach decision is only one row; most practical surprises hide in the parts around it.
 
 ### 3. Plan the search with four lenses
@@ -64,6 +66,7 @@ Then verify: `kb.py check <entry>`. Fix every ERROR. A quote found on the page i
 
 ### 8. Hand off
 Give the implementer (you, another agent or the user) a design they can start coding from without researching again, in the conversation or the file the user asked for. Length: what the design needs (usually 1–3 pages); the evidence discussion stays in the KB entry.
+- **first, a 4-line trust card** built only from facts: *Checked* — the summary line of `kb.py check <entry>` (`opened N, quote found N, quote missing N, not checked N`; if it said `offline`, or you reused the entry without re-checking, write "quotes last checked <verified_at>"); *Not checked* — the `[E#]` of each WARN `could not open`, `check the quote by hand` or `check by hand`, and of claims labelled *unverified*; *Unknown* — the top items of `## Unknown`; *Would change the answer* — when it would be the wrong choice, in one line. Quote the entry's `confidence:` as written; never raise it in the card;
 - the recommendation for this repo and why (with [E#] references), and when it would be the wrong choice;
 - **how each requirement in the brief is met** (a small table: requirement → how → evidence or test);
 - **the design sketch**: data model or schema (DDL if there is a database), interfaces (CLI flags, endpoints, function signatures), and every number (timeout, retry, limit, alert threshold) with its source or the reason for it;
